@@ -119,6 +119,7 @@ export function useNotes() {
     const id = newNoteId()
     const value: NoteValue = { text: text.trim(), from, until, author: me.value, createdAt: new Date().toISOString() }
     await putNote(id, value)
+    announce('note.added', `Nowa notatka: ${value.text}`, { note: id, from, until })
     // The rest of the household hears about it; over the limit (30/h) the note still stands.
     if (from <= today.value) {
       await homemix
@@ -147,6 +148,7 @@ export function useNotes() {
   async function done(n: Note) {
     await notes.remove(n.id)
     await removeLikes(n.id)
+    announce('note.done', `Gotowe: ${n.text}`, { note: n.id })
   }
 
   async function toggleLike(n: Note) {
@@ -156,7 +158,13 @@ export function useNotes() {
       const value: LikeValue = { note: n.id, user: me.value }
       await homemix.data.put('likes', key, value, { scope: 'household', expiresAt: expiryOf(n.until) })
       await likes.refresh()
+      announce('note.liked', `Okejka: ${n.text}`, { note: n.id })
     }
+  }
+
+  /** The HomeApps event bus (homemix.json events); a refusal (over 60 a minute, an older HomeApps) never stops the change. */
+  function announce(type: string, summary: string, data: Record<string, unknown>) {
+    void homemix.events.publish(type, summary, data).catch(() => undefined)
   }
 
   async function removeLikes(note: string) {
