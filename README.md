@@ -1,6 +1,6 @@
 # Notatki domowe
 
-A HomeMix add-on for HomeApps (2.4.0+): short notes (up to 64 characters) for the household, shown for one day or
+A HomeMix add-on for HomeApps (3.1.0+ from 1.1.0): short notes (up to 64 characters) for the household, shown for one day or
 several, gone on their own after the last one. Household members confirm reading with a like ("okejka").
 
 - **Page:** add a note (today, a day, or from-to), correct it (its author, or an Admin), mark it done (deletes it),
@@ -8,6 +8,11 @@ several, gone on their own after the last one. Household members confirm reading
 - **Widgets** (household page and wall tablet): Small, one line per note (who, text, likes), the 4 newest; Medium,
   who, name and time above the text, the 4 newest; Large, the same with 10.
 - **Notification:** a new note for today goes to everyone else in the household (`notify.push`, tag = note id).
+- **Events (HomeApps 3.1+):** `note.added` (`note`, `from`, `until`), `note.liked` and `note.done` (`note`) on the
+  household's event bus, from the page and from JARVIS; automations and connected apps can react to them.
+- **JARVIS (1.1.0):** `notatki_notes` (read-only: today's and planned notes with okejki and ids), `notatki_add`
+  (`text`, `from?`, `until?`), `notatki_like` and `notatki_done` (`note`: id or a part of the text; done only by the
+  author or an Admin). Tools take `today` (the household's date) because the server only knows UTC's.
 
 ## Data (`storage.household`)
 
